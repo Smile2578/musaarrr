@@ -40,6 +40,29 @@ func TestProwlarrSearch(t *testing.T) {
 	}
 }
 
+// A closed tracker still enabled in Prowlarr fails every search filtered by category, with an empty list.
+func TestProwlarrSearchWithoutCategories(t *testing.T) {
+	f := newFake(t)
+	f.handle("GET /api/v1/search", func(w http.ResponseWriter, r *http.Request, _ string) {
+		if r.URL.Query().Has("categories") {
+			w.Write([]byte(`[]`))
+			return
+		}
+		w.Write([]byte(`[{"title":"Donny Hathaway - Discography","categories":[{"id":3040},{"id":101706}]},
+			{"title":"Donny Hathaway Live","categories":[{"id":3020}]},
+			{"title":"Hathaway (2023) 1080p","categories":[{"id":2000}]},
+			{"title":"Donny Hathaway - Extension of a Man","categories":[{"id":3010}]}]`))
+	})
+	p := NewProwlarr(f.srv.URL, "secret-key")
+	hits, err := p.Search(ctx, "Donny Hathaway")
+	if err != nil || len(hits) != 3 || hits[2].Title != "Donny Hathaway - Extension of a Man" {
+		t.Fatalf("got %+v, %v", hits, err)
+	}
+	if len(f.calls) != 2 || f.calls[1] != "GET /api/v1/search?limit=100&query=Donny+Hathaway&type=search" {
+		t.Fatalf("calls %v", f.calls)
+	}
+}
+
 func TestProwlarrGrab(t *testing.T) {
 	f, p := newTestProwlarr(t)
 	if err := p.Grab(ctx, "g1", 3); err != nil {
