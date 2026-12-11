@@ -172,7 +172,11 @@ func (a *App) view(r Request) Item {
 		it.Names = a.svc.cachedNames(r.ArtistMBID, r.Artist)
 	}
 	if r.PlexKey != "" && a.svc.plex != nil {
-		it.PlexURL = a.svc.plex.URL(r.PlexKey)
+		k := r.PlexKey
+		if _, ok := a.svc.plex.Album(k); !ok { // an upgrade puts the album under a new key; a request in Plex is not read again
+			k = cmp.Or(a.plexKey(Album{Title: r.Title, ArtistName: r.Artist, ArtistMBID: r.ArtistMBID}), k)
+		}
+		it.PlexURL = a.svc.plex.URL(k)
 	}
 	if it.Secondary == nil {
 		it.Secondary = []string{}

@@ -193,6 +193,26 @@ func TestPlexFindRepeatedTitle(t *testing.T) {
 	}
 }
 
+// An upgrade leaves the old version in Plex's trash (deletedAt) beside the new one, same title.
+func TestPlexSkipsTrash(t *testing.T) {
+	f, p := newTestPlex(t)
+	f.reply("GET /library/sections/3/all", 200, `{"MediaContainer":{"Metadata":[
+	 {"ratingKey":"21127","title":"SABLE, fABLE","parentTitle":"Bon Iver"},
+	 {"ratingKey":"16097","title":"SABLE, fABLE","parentTitle":"Bon Iver","deletedAt":1797009237}]}}`)
+	if err := p.Reload(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if k := p.Find("Bon Iver", "SABLE, fABLE"); k != "21127" {
+		t.Errorf("find %q", k)
+	}
+	if _, ok := p.Album("16097"); ok {
+		t.Error("trashed album kept")
+	}
+	if lib, _ := p.Library(); strings.Count(string(lib.Body), `"key"`) != 1 {
+		t.Errorf("library %s", lib.Body)
+	}
+}
+
 func TestPlexVersion(t *testing.T) {
 	f, p := newTestPlex(t)
 	f.reply("GET /library/metadata/123/children", 200, `{"MediaContainer":{"Metadata":[

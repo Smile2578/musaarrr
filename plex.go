@@ -91,7 +91,7 @@ func (p *Plex) Reload(ctx context.Context) error {
 			Metadata []struct {
 				RatingKey, Title, ParentTitle, Thumb string
 				Year, ViewCount, LeafCount           int
-				AddedAt, LastViewedAt                int64
+				AddedAt, LastViewedAt, DeletedAt     int64
 				Genre                                []struct{ Tag string }
 				// encoding/json matches keys without case: without these tags Plex's "guid" string (plex://album/…)
 				// lands in the "Guid" array that includeGuids=1 adds, and the whole library fails to load
@@ -113,6 +113,9 @@ func (p *Plex) Reload(ctx context.Context) error {
 	albums := make(map[string]LibAlbum, len(all.MediaContainer.Metadata))
 	list := make([]LibAlbum, 0, len(all.MediaContainer.Metadata))
 	for _, m := range all.MediaContainer.Metadata {
+		if m.DeletedAt != 0 { // in Plex's trash, its files gone: an upgrade leaves the old version there
+			continue
+		}
 		index[normKey(m.ParentTitle, m.Title)] = m.RatingKey
 		artists[m.ParentTitle]++
 		al := LibAlbum{Key: m.RatingKey, Title: m.Title, Artist: m.ParentTitle, Year: m.Year, Added: m.AddedAt,
