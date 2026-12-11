@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.3.3](https://github.com/Smile2578/musaarrr/compare/v5.3.2...v5.3.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* **plex:** leave out albums in Plex's trash and follow an upgraded album ([1047232](https://github.com/Smile2578/musaarrr/commit/1047232aee0eaeb09947402a868f7e72fec9e6a2))
+* **plex:** leave out albums in Plex's trash and follow an upgraded album ([ec6146f](https://github.com/Smile2578/musaarrr/commit/ec6146fc50b56ea01f45633c091424ed25cc4c05))
+
 ## [5.3.2](https://github.com/Smile2578/musaarrr/compare/v5.3.1...v5.3.2) (2026-12-11)
 
 
