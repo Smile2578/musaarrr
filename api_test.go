@@ -312,3 +312,20 @@ func TestArtistPageMarksAlbumInPlexUnderFormerName(t *testing.T) {
 		t.Fatalf("got %d %s", w.Code, w.Body)
 	}
 }
+
+// A request found in Plex keeps its key; after an upgrade, its link follows the album Plex holds now.
+func TestRequestLinksPlexAlbumAfterUpgrade(t *testing.T) {
+	_, a, _ := newTestApp(t)
+	pf, p := newTestPlex(t)
+	pf.reply("GET /library/sections/3/all", 200, `{"MediaContainer":{"Metadata":[{"ratingKey":"21127","title":"SABLE, fABLE","parentTitle":"Bon Iver"}]}}`)
+	p.Reload(ctx)
+	a.svc.plex = p
+	it := a.view(Request{MBID: "m", Title: "SABLE, fABLE", Artist: "Bon Iver", Status: "in_plex", PlexKey: "16097"})
+	if !strings.HasSuffix(it.PlexURL, "%2Flibrary%2Fmetadata%2F21127") {
+		t.Fatalf("got %q", it.PlexURL)
+	}
+	it = a.view(Request{MBID: "m", Title: "Gone", Artist: "Bon Iver", Status: "in_plex", PlexKey: "16097"})
+	if !strings.HasSuffix(it.PlexURL, "%2F16097") { // nothing else to point to
+		t.Fatalf("got %q", it.PlexURL)
+	}
+}
