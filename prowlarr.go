@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -46,7 +48,29 @@ func NewProwlarr(base, key string) *Prowlarr {
 
 // Search asks every music indexer; audiobooks (3030) are left out by category.
 func (p *Prowlarr) Search(ctx context.Context, query string) ([]Hit, error) {
-	q := url.Values{"query": {query}, "type": {"search"}, "categories": {"3000", "3010", "3040"}, "limit": {"100"}}
+	hits, err := p.search(ctx, query, true)
+	if err != nil || len(hits) > 0 {
+		return hits, err
+	}
+	// Prowlarr fails a whole search filtered by category, answering an empty list, when one enabled
+	// indexer can't give its categories (a closed tracker); unfiltered, it skips that indexer alone.
+	all, err := p.search(ctx, query, false)
+	for _, h := range all {
+		if slices.ContainsFunc(h.Categories, func(c int) bool { return c/1000 == 3 }) { // Audio and its subcategories
+			hits = append(hits, h)
+		}
+	}
+	if len(all) > 0 {
+		log.Printf("prowlarr: nothing for %q by category, %d of %d hits are music without the filter", query, len(hits), len(all))
+	}
+	return hits, err
+}
+
+func (p *Prowlarr) search(ctx context.Context, query string, music bool) ([]Hit, error) {
+	q := url.Values{"query": {query}, "type": {"search"}, "limit": {"100"}}
+	if music {
+		q["categories"] = []string{"3000", "3010", "3040"}
+	}
 	var res []struct {
 		GUID        string    `json:"guid"`
 		IndexerID   int       `json:"indexerId"`
