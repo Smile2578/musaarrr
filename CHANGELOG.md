@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.3.2](https://github.com/Smile2578/musaarrr/compare/v5.3.1...v5.3.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **sources:** search again without categories when Prowlarr answers nothing ([a9389cb](https://github.com/Smile2578/musaarrr/commit/a9389cb09978d1a2a152ba4db58b96ac833df93f))
+* **sources:** search again without categories when Prowlarr answers nothing ([604f34e](https://github.com/Smile2578/musaarrr/commit/604f34edbdf6bd0e5053a6ac8a26f15c5b23dacb))
+
 ## [5.3.1](https://github.com/Smile2578/musaarrr/compare/v5.3.0...v5.3.1) (2026-11-27)
 
 
